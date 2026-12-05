@@ -11,7 +11,8 @@ namespace MiniSupermarket.WinForms
             // To customize application configuration such as set high DPI settings or default font,
             // see https://aka.ms/applicationconfiguration.
             ApplicationConfiguration.Initialize();
-            Application.Run(new FormCategoryManagement());
+            // Khởi chạy đầu tiên bằng FormLogin (Buổi 2 - Bảo mật JWT)
+            Application.Run(new FormLogin());
         }
     }
 }
