@@ -1,4 +1,4 @@
-﻿namespace MiniSupermarket.WinForms
+namespace MiniSupermarket.WinForms
 {
     partial class FormCustomerManagement
     {
@@ -186,7 +186,7 @@
             // 
             cboMembershipRank.DropDownStyle = ComboBoxStyle.DropDownList;
             cboMembershipRank.FormattingEnabled = true;
-            cboMembershipRank.Items.AddRange(new object[] { "Chuẩn, Bạc, Vàng, Bạch Kim" });
+            cboMembershipRank.Items.AddRange(new object[] { "Chuẩn", "Bạc", "Vàng", "Bạch Kim" });
             cboMembershipRank.Location = new Point(570, 370);
             cboMembershipRank.Name = "cboMembershipRank";
             cboMembershipRank.Size = new Size(150, 23);

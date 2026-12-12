@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using MiniSupermarket.API.Data;
 using MiniSupermarket.API.Models;
 
 namespace MiniSupermarket.API.Controllers
@@ -9,71 +11,79 @@ namespace MiniSupermarket.API.Controllers
     [Authorize] // Bắt buộc phải có Token hợp lệ mới gọi được các API trong Controller này
     public class CategoriesController : ControllerBase
     {
-        // Dữ liệu mẫu lưu tạm trên RAM (In-Memory)
-        private static readonly List<Category> _categories = new()
+        private readonly SupermarketDbContext _context;
+
+        // Tiêm DbContext thông qua Constructor Injection
+        public CategoriesController(SupermarketDbContext context)
         {
-            new Category { CategoryId = 1, CategoryName = "Bánh kẹo & Đồ ăn vặt", Description = "Snack, bánh quy, kẹo dẻo" },
-            new Category { CategoryId = 2, CategoryName = "Nước giải khát & Trà", Description = "Nước ngọt, nước khoáng, trà" },
-            new Category { CategoryId = 3, CategoryName = "Sữa & Sản phẩm từ sữa", Description = "Sữa tươi, sữa chua, phô mai" },
-            new Category { CategoryId = 4, CategoryName = "Mì gói & Thực phẩm ăn liền", Description = "Mì ăn liền, phở khô, cháo gói" },
-            new Category { CategoryId = 5, CategoryName = "Gia vị & Dầu ăn", Description = "Nước mắm, hạt nêm, dầu thực vật" }
-        };
+            _context = context;
+        }
 
         // 1. READ: GET /api/categories
         [HttpGet]
-        public IActionResult GetAll()
+        public async Task<IActionResult> GetAll()
         {
-            return Ok(_categories);
+            var list = await _context.Categories.AsNoTracking().ToListAsync();
+            return Ok(list);
         }
 
         // 2. READ: GET /api/categories/{id}
         [HttpGet("{id}")]
-        public IActionResult GetById(int id)
+        public async Task<IActionResult> GetById(int id)
         {
-            var cat = _categories.FirstOrDefault(c => c.CategoryId == id);
-            if (cat == null)
+            var category = await _context.Categories.FindAsync(id);
+            if (category == null)
             {
-                return NotFound(new { message = "Không tìm thấy nhóm hàng!" });
+                return NotFound(new { message = "Không tìm thấy nhóm hàng trong CSDL!" });
             }
-            return Ok(cat);
+            return Ok(category);
         }
 
         // 3. SEARCH: GET /api/categories/search?keyword=...
         [HttpGet("search")]
-        public IActionResult Search([FromQuery] string keyword)
+        public async Task<IActionResult> Search([FromQuery] string keyword)
         {
             if (string.IsNullOrWhiteSpace(keyword))
             {
-                return BadRequest(new { message = "Vui lòng nhập từ khóa!" });
+                return BadRequest(new { message = "Vui lòng nhập từ khóa tìm kiếm!" });
             }
 
-            var result = _categories
-                .Where(c => c.CategoryName.Contains(keyword, StringComparison.OrdinalIgnoreCase))
-                .ToList();
+            // EF Core dịch biểu thức LINQ thành câu lệnh SQL LIKE tương ứng
+            var result = await _context.Categories
+                .AsNoTracking()
+                .Where(c => c.CategoryName.Contains(keyword))
+                .ToListAsync();
 
             return Ok(result);
         }
 
-        // 4. CREATE: POST /api/categories
+        // 4. CREATE: POST /api/categories (Chỉ Admin mới được thêm nhóm hàng)
         [HttpPost]
-        public IActionResult Create([FromBody] Category newCat)
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Create([FromBody] Category newCat)
         {
-            if (string.IsNullOrWhiteSpace(newCat.CategoryName))
+            if (!ModelState.IsValid)
             {
-                return BadRequest(new { message = "Tên không được trống!" });
+                return BadRequest(ModelState);
             }
 
-            newCat.CategoryId = _categories.Count > 0 ? _categories.Max(c => c.CategoryId) + 1 : 1;
-            _categories.Add(newCat);
+            _context.Categories.Add(newCat);
+            await _context.SaveChangesAsync();
 
             return CreatedAtAction(nameof(GetById), new { id = newCat.CategoryId }, newCat);
         }
 
-        // 5. UPDATE: PUT /api/categories/{id}
+        // 5. UPDATE: PUT /api/categories/{id} (Chỉ Admin mới được sửa nhóm hàng)
         [HttpPut("{id}")]
-        public IActionResult Update(int id, [FromBody] Category updateCat)
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Update(int id, [FromBody] Category updateCat)
         {
-            var cat = _categories.FirstOrDefault(c => c.CategoryId == id);
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var cat = await _context.Categories.FindAsync(id);
             if (cat == null)
             {
                 return NotFound(new { message = "Không tìm thấy nhóm hàng cần sửa!" });
@@ -82,20 +92,23 @@ namespace MiniSupermarket.API.Controllers
             cat.CategoryName = updateCat.CategoryName;
             cat.Description = updateCat.Description;
 
+            await _context.SaveChangesAsync();
             return NoContent();
         }
 
-        // 6. DELETE: DELETE /api/categories/{id}
+        // 6. DELETE: Chỉ tài khoản có Role = Admin mới được phép xóa nhóm hàng
         [HttpDelete("{id}")]
-        public IActionResult Delete(int id)
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Delete(int id)
         {
-            var cat = _categories.FirstOrDefault(c => c.CategoryId == id);
+            var cat = await _context.Categories.FindAsync(id);
             if (cat == null)
             {
                 return NotFound(new { message = "Không tìm thấy nhóm hàng cần xóa!" });
             }
 
-            _categories.Remove(cat);
+            _context.Categories.Remove(cat);
+            await _context.SaveChangesAsync();
             return NoContent();
         }
 
@@ -104,7 +117,7 @@ namespace MiniSupermarket.API.Controllers
         [Authorize(Roles = "Admin")]
         public IActionResult GetAdminDashboard()
         {
-            return Ok(new { message = "Chào mừng Admin! Bạn có toàn quyền quản trị hệ thống siêu thị mini." });
+            return Ok(new { message = "Chào mừng Admin! Bạn có toàn quyền quản trị hệ thống Bách hóa Gia đình Bà Tư." });
         }
 
         // 8. Kiểm tra quyền chung cho nhân viên (Cả Admin và Cashier đều gọi được)
