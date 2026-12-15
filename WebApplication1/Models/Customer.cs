@@ -1,10 +1,16 @@
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json.Serialization;
 
 namespace MiniSupermarket.API.Models
 {
-    // Lớp biểu diễn thực thể Khách hàng thân thiết có gắn ràng buộc Data Annotations
+    // Lớp biểu diễn thực thể Khách hàng thân thiết có gắn ràng buộc Data Annotations & ánh xạ SQL Server
+    [Table("Customers")]
     public class Customer
     {
+        [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int CustomerId { get; set; }
 
         [Required(ErrorMessage = "Họ và tên khách hàng không được để trống!")]
@@ -12,6 +18,8 @@ namespace MiniSupermarket.API.Models
         public string CustomerName { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Số điện thoại không được để trống!")]
+        [StringLength(15)]
+        [Column(TypeName = "varchar(15)")]
         [RegularExpression(@"^0\d{9}$", ErrorMessage = "Số điện thoại phải gồm 10 chữ số và bắt đầu bằng số 0!")]
         public string PhoneNumber { get; set; } = string.Empty;
 
@@ -21,6 +29,10 @@ namespace MiniSupermarket.API.Models
         [Range(0, 1000000, ErrorMessage = "Điểm tích lũy phải là số nguyên không âm!")]
         public int RewardPoints { get; set; } = 0;
 
+        [StringLength(50)]
         public string MembershipRank { get; set; } = "Chuẩn";
+
+        [JsonIgnore]
+        public virtual ICollection<Order> Orders { get; set; } = new List<Order>();
     }
 }
