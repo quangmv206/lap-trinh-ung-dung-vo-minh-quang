@@ -15,7 +15,7 @@ namespace MiniSupermarket.API.Models
         [StringLength(100, MinimumLength = 2, ErrorMessage = "Tên nhóm hàng phải từ 2 đến 100 ký tự!")]
         public string CategoryName { get; set; } = string.Empty;
 
-        [StringLength(250, ErrorMessage = "Mô tả không được vượt quá 250 ký tự!")]
+        [StringLength(255, ErrorMessage = "Mô tả không được vượt quá 255 ký tự!")]
         public string? Description { get; set; }
 
         // Quan hệ 1 - N: Một danh mục có nhiều sản phẩm
