@@ -57,14 +57,19 @@ namespace MiniSupermarket.API.Controllers
             return Ok(result);
         }
 
-        // 4. CREATE: POST /api/categories (Chỉ Admin mới được thêm nhóm hàng)
+        // 4. CREATE: POST /api/categories (Admin và Warehouse được thêm nhóm hàng)
         [HttpPost]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Warehouse")]
         public async Task<IActionResult> Create([FromBody] Category newCat)
         {
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
+            }
+
+            if (await _context.Categories.AnyAsync(c => c.CategoryName == newCat.CategoryName))
+            {
+                return Conflict(new { message = "Tên nhóm hàng đã tồn tại!" });
             }
 
             _context.Categories.Add(newCat);
@@ -73,9 +78,9 @@ namespace MiniSupermarket.API.Controllers
             return CreatedAtAction(nameof(GetById), new { id = newCat.CategoryId }, newCat);
         }
 
-        // 5. UPDATE: PUT /api/categories/{id} (Chỉ Admin mới được sửa nhóm hàng)
+        // 5. UPDATE: PUT /api/categories/{id} (Admin và Warehouse được sửa nhóm hàng)
         [HttpPut("{id}")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Warehouse")]
         public async Task<IActionResult> Update(int id, [FromBody] Category updateCat)
         {
             if (!ModelState.IsValid)

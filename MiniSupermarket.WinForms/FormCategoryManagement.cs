@@ -24,22 +24,28 @@ namespace MiniSupermarket.WinForms
             return ApiClientService.CreateAuthenticatedClient();
         }
 
-        // Form vừa bật lên: phân quyền Thêm/Sửa/Xóa (chỉ Admin), hiển thị quyền hiện tại và tự tải dữ liệu từ API
+        // Form vừa bật lên: phân quyền Thêm/Sửa (Admin & Warehouse), Xóa (Chỉ Admin), tự tải dữ liệu từ API
         private async void FormCategoryManagement_Load(object? sender, EventArgs e)
         {
-            if (SessionManager.CurrentRole != "Admin")
+            bool canEdit = SessionManager.CurrentRole == "Admin" || SessionManager.CurrentRole == "Warehouse";
+            bool canDelete = SessionManager.CurrentRole == "Admin";
+
+            if (!canEdit)
             {
                 btnAdd.Enabled = false;
-                btnAdd.Text = "Thêm (Chỉ Admin)";
+                btnAdd.Text = "Thêm (Admin/Kho)";
 
                 btnUpdate.Enabled = false;
-                btnUpdate.Text = "Sửa (Chỉ Admin)";
-
-                btnDelete.Enabled = false;
-                btnDelete.Text = "Xóa (Chỉ Admin)";
+                btnUpdate.Text = "Sửa (Admin/Kho)";
 
                 txtCategoryName.ReadOnly = true;
                 txtDescription.ReadOnly = true;
+            }
+
+            if (!canDelete)
+            {
+                btnDelete.Enabled = false;
+                btnDelete.Text = "Xóa (Chỉ Admin)";
             }
 
             Text = $"Quản lý Nhóm hàng - Quyền hiện tại: {SessionManager.CurrentRole}";

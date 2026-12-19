@@ -13,12 +13,15 @@ namespace MiniSupermarket.WinForms
         public static string JwtToken { get; set; } = string.Empty;
         public static string CurrentRole { get; set; } = string.Empty;
         public static string CurrentUsername { get; set; } = string.Empty;
+        public static string CurrentFullName { get; set; } = string.Empty;
 
         public static void Clear()
         {
             JwtToken = string.Empty;
             CurrentRole = string.Empty;
             CurrentUsername = string.Empty;
+            CurrentFullName = string.Empty;
+            ApiClientService.SyncBearerToken();
         }
     }
 
@@ -33,6 +36,25 @@ namespace MiniSupermarket.WinForms
         {
             BaseAddress = new Uri(ApiBaseUrl)
         };
+
+        /// <summary>
+        /// HttpClient dùng chung đã tự động gắn Bearer Token theo phiên đăng nhập hiện tại.
+        /// </summary>
+        public static HttpClient Client
+        {
+            get
+            {
+                SyncBearerToken();
+                return _client;
+            }
+        }
+
+        public static void SyncBearerToken()
+        {
+            _client.DefaultRequestHeaders.Authorization = string.IsNullOrEmpty(SessionManager.JwtToken)
+                ? null
+                : new AuthenticationHeaderValue("Bearer", SessionManager.JwtToken);
+        }
 
         /// <summary>
         /// Tạo HttpClient mới đã gắn Header Authorization: Bearer {JwtToken}.
@@ -67,7 +89,13 @@ namespace MiniSupermarket.WinForms
                 using var doc = JsonDocument.Parse(jsonString);
                 SessionManager.JwtToken = doc.RootElement.GetProperty("token").GetString() ?? string.Empty;
                 SessionManager.CurrentRole = doc.RootElement.GetProperty("role").GetString() ?? string.Empty;
-                SessionManager.CurrentUsername = username;
+                SessionManager.CurrentUsername = doc.RootElement.TryGetProperty("username", out var u)
+                    ? (u.GetString() ?? username)
+                    : username;
+                SessionManager.CurrentFullName = doc.RootElement.TryGetProperty("fullName", out var fn)
+                    ? (fn.GetString() ?? string.Empty)
+                    : string.Empty;
+                SyncBearerToken();
                 return true;
             }
 

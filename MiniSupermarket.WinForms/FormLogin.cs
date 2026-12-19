@@ -32,10 +32,10 @@ namespace MiniSupermarket.WinForms
                     MessageBox.Show($"Đăng nhập thành công với quyền: {SessionManager.CurrentRole}",
                         "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-                    // Mở Form menu chính để truy cập Nhóm hàng, Khách hàng, Vai trò
-                    using var mainForm = new FormMain();
+                    // Mở khung giao diện điều khiển trung tâm Single-Form Shell (Buổi 4)
+                    using var mainShell = new FormMainShell();
                     Hide();
-                    var result = mainForm.ShowDialog();
+                    var result = mainShell.ShowDialog();
 
                     if (result == DialogResult.Retry)
                     {

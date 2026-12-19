@@ -27,23 +27,23 @@ namespace MiniSupermarket.API.Data
             modelBuilder.Entity<Customer>().HasIndex(c => c.PhoneNumber).IsUnique();
             modelBuilder.Entity<Order>().HasIndex(o => o.OrderCode).IsUnique();
 
-            // 1. DATA SEEDING: BẢNG USERS (15 Nhân viên Bách hóa Gia đình Bà Tư: Admin, Cashier, Warehouse)
+            // 1. DATA SEEDING: BẢNG USERS (15+ Nhân viên Bách hóa Gia đình Bà Tư: Admin, Cashier, Warehouse)
             modelBuilder.Entity<User>().HasData(
-                new User { UserId = 1, Username = "admin", PasswordHash = "123456", FullName = "Bà Tư (Chủ tiệm - Quản trị)", Role = "Admin", IsActive = true },
-                new User { UserId = 2, Username = "manager01", PasswordHash = "manager@123", FullName = "Võ Minh Quang (Quản lý cửa hàng)", Role = "Admin", IsActive = true },
-                new User { UserId = 3, Username = "cashier01", PasswordHash = "cashier@123", FullName = "Lê Thị Thu Ngân 1", Role = "Cashier", IsActive = true },
-                new User { UserId = 4, Username = "cashier02", PasswordHash = "cashier@123", FullName = "Phạm Văn Thu Ngân 2", Role = "Cashier", IsActive = true },
-                new User { UserId = 5, Username = "cashier03", PasswordHash = "cashier@123", FullName = "Hoàng Thị Thu Ngân 3", Role = "Cashier", IsActive = true },
-                new User { UserId = 6, Username = "cashier04", PasswordHash = "cashier@123", FullName = "Vũ Minh Thu Ngân 4", Role = "Cashier", IsActive = true },
-                new User { UserId = 7, Username = "cashier05", PasswordHash = "cashier@123", FullName = "Đỗ Ngọc Thu Ngân 5", Role = "Cashier", IsActive = true },
-                new User { UserId = 8, Username = "cashier06", PasswordHash = "cashier@123", FullName = "Ngô Thị Thu Ngân 6", Role = "Cashier", IsActive = true },
-                new User { UserId = 9, Username = "cashier07", PasswordHash = "cashier@123", FullName = "Bùi Thanh Thu Ngân 7", Role = "Cashier", IsActive = true },
-                new User { UserId = 10, Username = "cashier08", PasswordHash = "cashier@123", FullName = "Mai Thị Thu Ngân 8", Role = "Cashier", IsActive = true },
-                new User { UserId = 11, Username = "cashier09", PasswordHash = "cashier@123", FullName = "Dương Văn Thu Ngân 9", Role = "Cashier", IsActive = true },
-                new User { UserId = 12, Username = "warehouse01", PasswordHash = "wh@123", FullName = "Đặng Thủ Kho Tầng 1", Role = "Warehouse", IsActive = true },
-                new User { UserId = 13, Username = "warehouse02", PasswordHash = "wh@123", FullName = "Trương Thủ Kho Tầng 2", Role = "Warehouse", IsActive = true },
-                new User { UserId = 14, Username = "warehouse03", PasswordHash = "wh@123", FullName = "Lý Nhân Viên Kiểm Kê", Role = "Warehouse", IsActive = true },
-                new User { UserId = 15, Username = "staff_lock", PasswordHash = "lock@123", FullName = "Hồ Nhân Viên Nghỉ Việc", Role = "Cashier", IsActive = false }
+                new User { UserId = 1, Username = "admin01", PasswordHash = "123456", FullName = "Bà Tư - Nguyễn Quản Trị", Role = "Admin", IsActive = true },
+                new User { UserId = 2, Username = "admin02", PasswordHash = "123456", FullName = "Võ Minh Quang - Giám Đốc", Role = "Admin", IsActive = true },
+                new User { UserId = 3, Username = "cashier01", PasswordHash = "123456", FullName = "Lê Thu Ngân", Role = "Cashier", IsActive = true },
+                new User { UserId = 4, Username = "cashier02", PasswordHash = "123456", FullName = "Phạm Bán Hàng", Role = "Cashier", IsActive = true },
+                new User { UserId = 5, Username = "cashier03", PasswordHash = "123456", FullName = "Hoàng Thu Ngân", Role = "Cashier", IsActive = true },
+                new User { UserId = 6, Username = "cashier04", PasswordHash = "123456", FullName = "Vũ Thị Quầy", Role = "Cashier", IsActive = true },
+                new User { UserId = 7, Username = "cashier05", PasswordHash = "123456", FullName = "Đỗ Bán Lẻ", Role = "Cashier", IsActive = true },
+                new User { UserId = 8, Username = "ware01", PasswordHash = "123456", FullName = "Ngô Quản Kho Tầng 1", Role = "Warehouse", IsActive = true },
+                new User { UserId = 9, Username = "ware02", PasswordHash = "123456", FullName = "Bùi Kiểm Kê Kho", Role = "Warehouse", IsActive = true },
+                new User { UserId = 10, Username = "ware03", PasswordHash = "123456", FullName = "Dương Thủ Kho Tầng 2", Role = "Warehouse", IsActive = true },
+                new User { UserId = 11, Username = "ware04", PasswordHash = "123456", FullName = "Lý Nhập Hàng", Role = "Warehouse", IsActive = true },
+                new User { UserId = 12, Username = "admin_backup", PasswordHash = "123456", FullName = "Đặng Hỗ Trợ Quản Trị", Role = "Admin", IsActive = true },
+                new User { UserId = 13, Username = "cashier06", PasswordHash = "123456", FullName = "Hồ Ca Chiều", Role = "Cashier", IsActive = true },
+                new User { UserId = 14, Username = "ware05", PasswordHash = "123456", FullName = "Trương Vận Chuyển", Role = "Warehouse", IsActive = true },
+                new User { UserId = 15, Username = "supervisor", PasswordHash = "123456", FullName = "Mai Giám Sát", Role = "Admin", IsActive = true }
             );
 
             // 2. DATA SEEDING: BẢNG CATEGORIES (15 Nhóm hàng Bách hóa Gia đình Bà Tư)
@@ -107,7 +107,8 @@ namespace MiniSupermarket.API.Data
                 new Customer { CustomerId = 12, CustomerName = "Lý Mỹ Lệ", PhoneNumber = "0904234567", Address = "123 Võ Văn Ngân, TP. Thủ Đức, TP. HCM", MembershipRank = "Bạc", RewardPoints = 180 },
                 new Customer { CustomerId = 13, CustomerName = "Vũ Đức Thịnh", PhoneNumber = "0915345678", Address = "67 Lũy Bán Bích, Quận Tân Phú, TP. HCM", MembershipRank = "Bạc", RewardPoints = 290 },
                 new Customer { CustomerId = 14, CustomerName = "Phan Bích Thủy", PhoneNumber = "0936456789", Address = "142 Phạm Thế Hiển, Quận 8, TP. HCM", MembershipRank = "Vàng", RewardPoints = 480 },
-                new Customer { CustomerId = 15, CustomerName = "Dương Gia Huy", PhoneNumber = "0977567890", Address = "89 An Dương Vương, Quận 5, TP. HCM", MembershipRank = "Chuẩn", RewardPoints = 0 }
+                new Customer { CustomerId = 15, CustomerName = "Dương Gia Huy", PhoneNumber = "0977567890", Address = "89 An Dương Vương, Quận 5, TP. HCM", MembershipRank = "Chuẩn", RewardPoints = 0 },
+                new Customer { CustomerId = 16, CustomerName = "Khách vãng lai", PhoneNumber = "0000000000", Address = "Tại quầy Bách hóa Gia đình Bà Tư", MembershipRank = "Chuẩn", RewardPoints = 0 }
             );
 
             // 5. DATA SEEDING: BẢNG ORDERS (15 Hóa đơn bán lẻ tại Bách hóa Gia đình Bà Tư)
