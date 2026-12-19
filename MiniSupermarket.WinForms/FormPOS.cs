@@ -12,7 +12,6 @@ namespace MiniSupermarket.WinForms
     public partial class FormPOS : Form
     {
         private readonly List<CartItemDto> _cart = new();
-        private List<ProductDto> _catalog = new();
 
         public FormPOS()
         {
@@ -21,11 +20,8 @@ namespace MiniSupermarket.WinForms
 
             Load += FormPOS_Load;
             txtBarcode.KeyDown += txtBarcode_KeyDown;
-            btnAddBarcode.Click += btnAddBarcode_Click;
-            txtQuickSearch.TextChanged += txtQuickSearch_TextChanged;
-            dgvCatalog.CellDoubleClick += dgvCatalog_CellDoubleClick;
             txtCustomerPhone.KeyDown += txtCustomerPhone_KeyDown;
-            btnFindCustomer.Click += btnFindCustomer_Click;
+            txtCustomerPhone.Leave += txtCustomerPhone_Leave;
             txtCashReceived.TextChanged += txtCashReceived_TextChanged;
             btnCheckout.Click += btnCheckout_Click;
             btnClearCart.Click += btnClearCart_Click;
@@ -34,84 +30,23 @@ namespace MiniSupermarket.WinForms
 
         private async void FormPOS_Load(object? sender, EventArgs e)
         {
-            await LoadCatalogAsync();
+            await LoadBarcodeSuggestionsAsync();
         }
 
-        private async Task LoadCatalogAsync()
+        private async Task LoadBarcodeSuggestionsAsync()
         {
             try
             {
-                _catalog = await ApiClientService.Client.GetFromJsonAsync<List<ProductDto>>("products")
+                var products = await ApiClientService.Client.GetFromJsonAsync<List<ProductDto>>("products")
                     ?? new List<ProductDto>();
 
                 var autoComplete = new AutoCompleteStringCollection();
-                autoComplete.AddRange(_catalog.Select(p => p.Barcode).ToArray());
+                autoComplete.AddRange(products.Select(p => p.Barcode).ToArray());
                 txtBarcode.AutoCompleteCustomSource = autoComplete;
-
-                BindCatalogGrid(_catalog);
             }
             catch
             {
-                // Giữ giao diện POS sẵn sàng nếu API chưa phản hồi
-            }
-        }
-
-        private void BindCatalogGrid(List<ProductDto> items)
-        {
-            dgvCatalog.DataSource = null;
-            dgvCatalog.DataSource = items;
-
-            if (dgvCatalog.Columns.Contains("ProductId")) dgvCatalog.Columns["ProductId"].Visible = false;
-            if (dgvCatalog.Columns.Contains("CategoryId")) dgvCatalog.Columns["CategoryId"].Visible = false;
-            if (dgvCatalog.Columns.Contains("IsLowStock")) dgvCatalog.Columns["IsLowStock"].Visible = false;
-            if (dgvCatalog.Columns.Contains("CategoryName")) dgvCatalog.Columns["CategoryName"].Visible = false;
-
-            if (dgvCatalog.Columns.Contains("Barcode"))
-            {
-                dgvCatalog.Columns["Barcode"].HeaderText = "Mã vạch";
-                dgvCatalog.Columns["Barcode"].FillWeight = 24;
-            }
-            if (dgvCatalog.Columns.Contains("ProductName"))
-            {
-                dgvCatalog.Columns["ProductName"].HeaderText = "Tên sản phẩm";
-                dgvCatalog.Columns["ProductName"].FillWeight = 46;
-            }
-            if (dgvCatalog.Columns.Contains("Price"))
-            {
-                dgvCatalog.Columns["Price"].HeaderText = "Đơn giá";
-                dgvCatalog.Columns["Price"].DefaultCellStyle.Format = "N0";
-                dgvCatalog.Columns["Price"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
-                dgvCatalog.Columns["Price"].FillWeight = 16;
-            }
-            if (dgvCatalog.Columns.Contains("StockQuantity"))
-            {
-                dgvCatalog.Columns["StockQuantity"].HeaderText = "Tồn kho";
-                dgvCatalog.Columns["StockQuantity"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
-                dgvCatalog.Columns["StockQuantity"].FillWeight = 14;
-            }
-        }
-
-        private void txtQuickSearch_TextChanged(object? sender, EventArgs e)
-        {
-            string kw = txtQuickSearch.Text.Trim();
-            if (string.IsNullOrEmpty(kw))
-            {
-                BindCatalogGrid(_catalog);
-                return;
-            }
-
-            var filtered = _catalog
-                .Where(p => p.Barcode.Contains(kw, StringComparison.OrdinalIgnoreCase)
-                         || p.ProductName.Contains(kw, StringComparison.OrdinalIgnoreCase))
-                .ToList();
-            BindCatalogGrid(filtered);
-        }
-
-        private void dgvCatalog_CellDoubleClick(object? sender, DataGridViewCellEventArgs e)
-        {
-            if (e.RowIndex >= 0 && dgvCatalog.Rows[e.RowIndex].DataBoundItem is ProductDto product)
-            {
-                AddProductObjectToCart(product);
+                // Bỏ qua nếu server chưa sẵn sàng
             }
         }
 
@@ -119,7 +54,7 @@ namespace MiniSupermarket.WinForms
         {
             dgvCart.AutoGenerateColumns = false;
             dgvCart.Columns.Clear();
-            dgvCart.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "ProductId", HeaderText = "Mã SP", Width = 70 });
+            dgvCart.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "ProductId", HeaderText = "Mã SP", Width = 80 });
             dgvCart.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "ProductName", HeaderText = "Tên Sản Phẩm", AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill });
             dgvCart.Columns.Add(new DataGridViewTextBoxColumn
             {
@@ -132,14 +67,14 @@ namespace MiniSupermarket.WinForms
             {
                 DataPropertyName = "Quantity",
                 HeaderText = "SL",
-                Width = 60,
+                Width = 70,
                 DefaultCellStyle = new DataGridViewCellStyle { Alignment = DataGridViewContentAlignment.MiddleCenter }
             });
             dgvCart.Columns.Add(new DataGridViewTextBoxColumn
             {
                 DataPropertyName = "TotalPrice",
                 HeaderText = "Thành Tiền",
-                Width = 125,
+                Width = 120,
                 DefaultCellStyle = new DataGridViewCellStyle { Format = "N0", Alignment = DataGridViewContentAlignment.MiddleRight }
             });
         }
@@ -165,16 +100,6 @@ namespace MiniSupermarket.WinForms
             }
         }
 
-        private async void btnAddBarcode_Click(object? sender, EventArgs e)
-        {
-            if (!string.IsNullOrWhiteSpace(txtBarcode.Text))
-            {
-                string barcode = txtBarcode.Text.Trim();
-                txtBarcode.Clear();
-                await AddProductToCartByBarcodeAsync(barcode);
-            }
-        }
-
         private async Task AddProductToCartByBarcodeAsync(string barcode)
         {
             try
@@ -190,52 +115,47 @@ namespace MiniSupermarket.WinForms
                 var product = await response.Content.ReadFromJsonAsync<ProductDto>();
                 if (product == null)
                 {
-                    MessageBox.Show("Không đọc được thông tin sản phẩm!", "Cảnh báo",
+                    MessageBox.Show("Không tìm thấy sản phẩm có mã vạch này!", "Cảnh báo",
                         MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
-                AddProductObjectToCart(product);
+                if (product.StockQuantity <= 0)
+                {
+                    MessageBox.Show($"Sản phẩm '{product.ProductName}' đã hết hàng trong kho!", "Hết hàng",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                var existingItem = _cart.FirstOrDefault(c => c.ProductId == product.ProductId);
+                if (existingItem != null)
+                {
+                    if (existingItem.Quantity + 1 > product.StockQuantity)
+                    {
+                        MessageBox.Show($"Kho chỉ còn {product.StockQuantity} '{product.ProductName}'!", "Vượt tồn kho",
+                            MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+                    existingItem.Quantity++;
+                }
+                else
+                {
+                    _cart.Add(new CartItemDto
+                    {
+                        ProductId = product.ProductId,
+                        ProductName = product.ProductName,
+                        UnitPrice = product.Price,
+                        Quantity = 1
+                    });
+                }
+
+                UpdateCartDisplay();
             }
             catch (Exception ex)
             {
                 MessageBox.Show("Lỗi kết nối máy chủ: " + ex.Message, "Lỗi",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
-        }
-
-        private void AddProductObjectToCart(ProductDto product)
-        {
-            if (product.StockQuantity <= 0)
-            {
-                MessageBox.Show($"Sản phẩm '{product.ProductName}' đã hết hàng trong kho!", "Hết hàng",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-            var existingItem = _cart.FirstOrDefault(c => c.ProductId == product.ProductId);
-            if (existingItem != null)
-            {
-                if (existingItem.Quantity + 1 > product.StockQuantity)
-                {
-                    MessageBox.Show($"Kho chỉ còn {product.StockQuantity} '{product.ProductName}'!", "Vượt tồn kho",
-                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
-                }
-                existingItem.Quantity++;
-            }
-            else
-            {
-                _cart.Add(new CartItemDto
-                {
-                    ProductId = product.ProductId,
-                    ProductName = product.ProductName,
-                    UnitPrice = product.Price,
-                    Quantity = 1
-                });
-            }
-
-            UpdateCartDisplay();
         }
 
         private async void txtCustomerPhone_KeyDown(object? sender, KeyEventArgs e)
@@ -247,7 +167,7 @@ namespace MiniSupermarket.WinForms
             }
         }
 
-        private async void btnFindCustomer_Click(object? sender, EventArgs e)
+        private async void txtCustomerPhone_Leave(object? sender, EventArgs e)
         {
             await LookupCustomerByPhoneAsync();
         }
@@ -350,7 +270,7 @@ namespace MiniSupermarket.WinForms
                     int points = doc.RootElement.TryGetProperty("rewardPoints", out var rp) ? rp.GetInt32() : 0;
 
                     MessageBox.Show(
-                        $"Thanh toán thành công và đã xuất hóa đơn!\nMã hóa đơn: {orderCode}\nTổng tiền: {finalAmount:N0} đ\nĐiểm thưởng: +{points} điểm",
+                        $"Thanh toán thành công và đã in hóa đơn!\nMã hóa đơn: {orderCode}\nTổng tiền: {finalAmount:N0} đ\nĐiểm thưởng: +{points} điểm",
                         "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                     _cart.Clear();
@@ -358,7 +278,6 @@ namespace MiniSupermarket.WinForms
                     txtCashReceived.Clear();
                     txtCustomerPhone.Clear();
                     lblCustomerName.Text = "Khách vãng lai";
-                    await LoadCatalogAsync();
                     txtBarcode.Focus();
                 }
                 else
