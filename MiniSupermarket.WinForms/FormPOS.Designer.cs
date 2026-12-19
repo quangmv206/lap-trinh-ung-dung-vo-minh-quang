@@ -19,6 +19,11 @@ namespace MiniSupermarket.WinForms
         {
             panelLeft = new Panel();
             dgvCart = new DataGridView();
+            panelCatalog = new Panel();
+            dgvCatalog = new DataGridView();
+            panelCatalogHeader = new Panel();
+            txtQuickSearch = new TextBox();
+            lblCatalogTitle = new Label();
             panelBarcodeBar = new Panel();
             btnAddBarcode = new Button();
             txtBarcode = new TextBox();
@@ -39,6 +44,9 @@ namespace MiniSupermarket.WinForms
             lblRightHeader = new Label();
             panelLeft.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvCart).BeginInit();
+            panelCatalog.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)dgvCatalog).BeginInit();
+            panelCatalogHeader.SuspendLayout();
             panelBarcodeBar.SuspendLayout();
             panelRight.SuspendLayout();
             SuspendLayout();
@@ -46,6 +54,7 @@ namespace MiniSupermarket.WinForms
             // panelLeft
             // 
             panelLeft.Controls.Add(dgvCart);
+            panelLeft.Controls.Add(panelCatalog);
             panelLeft.Controls.Add(panelBarcodeBar);
             panelLeft.Dock = DockStyle.Fill;
             panelLeft.Location = new Point(0, 0);
@@ -63,14 +72,14 @@ namespace MiniSupermarket.WinForms
             panelBarcodeBar.Dock = DockStyle.Top;
             panelBarcodeBar.Location = new Point(8, 8);
             panelBarcodeBar.Name = "panelBarcodeBar";
-            panelBarcodeBar.Size = new Size(634, 62);
+            panelBarcodeBar.Size = new Size(634, 58);
             panelBarcodeBar.TabIndex = 0;
             // 
             // lblBarcode
             // 
             lblBarcode.AutoSize = true;
             lblBarcode.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            lblBarcode.Location = new Point(12, 20);
+            lblBarcode.Location = new Point(12, 18);
             lblBarcode.Name = "lblBarcode";
             lblBarcode.Size = new Size(105, 19);
             lblBarcode.TabIndex = 0;
@@ -79,10 +88,12 @@ namespace MiniSupermarket.WinForms
             // txtBarcode
             // 
             txtBarcode.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            txtBarcode.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
+            txtBarcode.AutoCompleteSource = AutoCompleteSource.CustomSource;
             txtBarcode.Font = new Font("Segoe UI", 11F);
-            txtBarcode.Location = new Point(125, 16);
+            txtBarcode.Location = new Point(125, 14);
             txtBarcode.Name = "txtBarcode";
-            txtBarcode.PlaceholderText = "Nhập mã vạch (VD: 893456789001) rồi Enter...";
+            txtBarcode.PlaceholderText = "Gõ mã vạch rồi Enter hoặc nhấp đúp SP bên dưới...";
             txtBarcode.Size = new Size(390, 27);
             txtBarcode.TabIndex = 1;
             // 
@@ -94,7 +105,7 @@ namespace MiniSupermarket.WinForms
             btnAddBarcode.FlatStyle = FlatStyle.Flat;
             btnAddBarcode.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
             btnAddBarcode.ForeColor = Color.White;
-            btnAddBarcode.Location = new Point(523, 15);
+            btnAddBarcode.Location = new Point(523, 13);
             btnAddBarcode.Name = "btnAddBarcode";
             btnAddBarcode.Size = new Size(99, 29);
             btnAddBarcode.TabIndex = 2;
@@ -108,13 +119,72 @@ namespace MiniSupermarket.WinForms
             dgvCart.BackgroundColor = Color.White;
             dgvCart.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvCart.Dock = DockStyle.Fill;
-            dgvCart.Location = new Point(8, 70);
+            dgvCart.Location = new Point(8, 66);
             dgvCart.Name = "dgvCart";
             dgvCart.ReadOnly = true;
             dgvCart.RowHeadersVisible = false;
             dgvCart.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvCart.Size = new Size(634, 522);
+            dgvCart.Size = new Size(634, 286);
             dgvCart.TabIndex = 1;
+            // 
+            // panelCatalog
+            // 
+            panelCatalog.BackColor = Color.White;
+            panelCatalog.Controls.Add(dgvCatalog);
+            panelCatalog.Controls.Add(panelCatalogHeader);
+            panelCatalog.Dock = DockStyle.Bottom;
+            panelCatalog.Location = new Point(8, 352);
+            panelCatalog.Name = "panelCatalog";
+            panelCatalog.Padding = new Padding(0, 6, 0, 0);
+            panelCatalog.Size = new Size(634, 240);
+            panelCatalog.TabIndex = 2;
+            // 
+            // panelCatalogHeader
+            // 
+            panelCatalogHeader.BackColor = Color.FromArgb(244, 245, 247);
+            panelCatalogHeader.Controls.Add(txtQuickSearch);
+            panelCatalogHeader.Controls.Add(lblCatalogTitle);
+            panelCatalogHeader.Dock = DockStyle.Top;
+            panelCatalogHeader.Location = new Point(0, 6);
+            panelCatalogHeader.Name = "panelCatalogHeader";
+            panelCatalogHeader.Size = new Size(634, 38);
+            panelCatalogHeader.TabIndex = 0;
+            // 
+            // lblCatalogTitle
+            // 
+            lblCatalogTitle.AutoSize = true;
+            lblCatalogTitle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            lblCatalogTitle.ForeColor = Color.FromArgb(24, 30, 48);
+            lblCatalogTitle.Location = new Point(8, 10);
+            lblCatalogTitle.Name = "lblCatalogTitle";
+            lblCatalogTitle.Size = new Size(277, 17);
+            lblCatalogTitle.TabIndex = 0;
+            lblCatalogTitle.Text = "DANH MỤC HÀNG (Nhấp đúp để thêm vào giỏ):";
+            // 
+            // txtQuickSearch
+            // 
+            txtQuickSearch.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            txtQuickSearch.Location = new Point(386, 7);
+            txtQuickSearch.Name = "txtQuickSearch";
+            txtQuickSearch.PlaceholderText = "Tìm nhanh tên SP hoặc mã vạch...";
+            txtQuickSearch.Size = new Size(240, 23);
+            txtQuickSearch.TabIndex = 1;
+            // 
+            // dgvCatalog
+            // 
+            dgvCatalog.AllowUserToAddRows = false;
+            dgvCatalog.AllowUserToDeleteRows = false;
+            dgvCatalog.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvCatalog.BackgroundColor = Color.White;
+            dgvCatalog.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            dgvCatalog.Dock = DockStyle.Fill;
+            dgvCatalog.Location = new Point(0, 44);
+            dgvCatalog.Name = "dgvCatalog";
+            dgvCatalog.ReadOnly = true;
+            dgvCatalog.RowHeadersVisible = false;
+            dgvCatalog.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvCatalog.Size = new Size(634, 196);
+            dgvCatalog.TabIndex = 1;
             // 
             // panelRight
             // 
@@ -305,6 +375,10 @@ namespace MiniSupermarket.WinForms
             Text = "Bán hàng Quầy POS - Bách hóa Gia đình Bà Tư";
             panelLeft.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)dgvCart).EndInit();
+            panelCatalog.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)dgvCatalog).EndInit();
+            panelCatalogHeader.ResumeLayout(false);
+            panelCatalogHeader.PerformLayout();
             panelBarcodeBar.ResumeLayout(false);
             panelBarcodeBar.PerformLayout();
             panelRight.ResumeLayout(false);
@@ -320,6 +394,11 @@ namespace MiniSupermarket.WinForms
         private TextBox txtBarcode;
         private Button btnAddBarcode;
         private DataGridView dgvCart;
+        private Panel panelCatalog;
+        private Panel panelCatalogHeader;
+        private Label lblCatalogTitle;
+        private TextBox txtQuickSearch;
+        private DataGridView dgvCatalog;
         private Panel panelRight;
         private Label lblRightHeader;
         private Label lblCustomerPhone;
