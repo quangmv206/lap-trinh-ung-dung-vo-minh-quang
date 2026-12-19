@@ -214,11 +214,11 @@ namespace MiniSupermarket.WinForms
             // lblTitle
             // 
             lblTitle.AutoSize = true;
-            lblTitle.Font = new Font("Segoe UI", 13.5F, FontStyle.Bold);
+            lblTitle.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
             lblTitle.ForeColor = Color.FromArgb(24, 30, 48);
-            lblTitle.Location = new Point(20, 17);
+            lblTitle.Location = new Point(18, 19);
             lblTitle.Name = "lblTitle";
-            lblTitle.Size = new Size(280, 25);
+            lblTitle.Size = new Size(280, 22);
             lblTitle.TabIndex = 0;
             lblTitle.Text = "BÀN LÀM VIỆC HỆ THỐNG";
             lblTitle.UseMnemonic = false;
@@ -227,7 +227,7 @@ namespace MiniSupermarket.WinForms
             // 
             lblUserInfo.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblUserInfo.AutoSize = false;
-            lblUserInfo.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            lblUserInfo.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
             lblUserInfo.ForeColor = Color.FromArgb(41, 100, 180);
             lblUserInfo.Location = new Point(470, 18);
             lblUserInfo.Name = "lblUserInfo";

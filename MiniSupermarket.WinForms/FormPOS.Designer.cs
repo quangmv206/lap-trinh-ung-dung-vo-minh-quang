@@ -19,6 +19,11 @@ namespace MiniSupermarket.WinForms
         {
             panelLeft = new Panel();
             dgvCart = new DataGridView();
+            panelCatalog = new Panel();
+            dgvCatalog = new DataGridView();
+            panelCatalogHeader = new Panel();
+            txtQuickSearch = new TextBox();
+            lblCatalogTitle = new Label();
             panelBarcodeBar = new Panel();
             txtBarcode = new TextBox();
             lblBarcode = new Label();
@@ -37,6 +42,9 @@ namespace MiniSupermarket.WinForms
             lblRightHeader = new Label();
             panelLeft.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvCart).BeginInit();
+            panelCatalog.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)dgvCatalog).BeginInit();
+            panelCatalogHeader.SuspendLayout();
             panelBarcodeBar.SuspendLayout();
             panelRight.SuspendLayout();
             SuspendLayout();
@@ -44,6 +52,7 @@ namespace MiniSupermarket.WinForms
             // panelLeft (65% chiều ngang - Giỏ hàng thanh toán)
             // 
             panelLeft.Controls.Add(dgvCart);
+            panelLeft.Controls.Add(panelCatalog);
             panelLeft.Controls.Add(panelBarcodeBar);
             panelLeft.Dock = DockStyle.Fill;
             panelLeft.Location = new Point(0, 0);
@@ -81,7 +90,7 @@ namespace MiniSupermarket.WinForms
             txtBarcode.Font = new Font("Segoe UI", 11F);
             txtBarcode.Location = new Point(125, 14);
             txtBarcode.Name = "txtBarcode";
-            txtBarcode.PlaceholderText = "Quét hoặc nhập mã vạch (VD: 893456789001) rồi nhấn Enter...";
+            txtBarcode.PlaceholderText = "Quét mã vạch rồi nhấn Enter hoặc nhấp đúp SP gợi ý bên dưới...";
             txtBarcode.Size = new Size(500, 27);
             txtBarcode.TabIndex = 1;
             // 
@@ -97,8 +106,67 @@ namespace MiniSupermarket.WinForms
             dgvCart.ReadOnly = true;
             dgvCart.RowHeadersVisible = false;
             dgvCart.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvCart.Size = new Size(639, 526);
+            dgvCart.Size = new Size(639, 286);
             dgvCart.TabIndex = 1;
+            // 
+            // panelCatalog (Gợi ý sản phẩm phía dưới để chọn nhanh)
+            // 
+            panelCatalog.BackColor = Color.White;
+            panelCatalog.Controls.Add(dgvCatalog);
+            panelCatalog.Controls.Add(panelCatalogHeader);
+            panelCatalog.Dock = DockStyle.Bottom;
+            panelCatalog.Location = new Point(8, 352);
+            panelCatalog.Name = "panelCatalog";
+            panelCatalog.Padding = new Padding(0, 6, 0, 0);
+            panelCatalog.Size = new Size(639, 240);
+            panelCatalog.TabIndex = 2;
+            // 
+            // panelCatalogHeader
+            // 
+            panelCatalogHeader.BackColor = Color.FromArgb(244, 245, 247);
+            panelCatalogHeader.Controls.Add(txtQuickSearch);
+            panelCatalogHeader.Controls.Add(lblCatalogTitle);
+            panelCatalogHeader.Dock = DockStyle.Top;
+            panelCatalogHeader.Location = new Point(0, 6);
+            panelCatalogHeader.Name = "panelCatalogHeader";
+            panelCatalogHeader.Size = new Size(639, 38);
+            panelCatalogHeader.TabIndex = 0;
+            // 
+            // lblCatalogTitle
+            // 
+            lblCatalogTitle.AutoSize = true;
+            lblCatalogTitle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            lblCatalogTitle.ForeColor = Color.FromArgb(24, 30, 48);
+            lblCatalogTitle.Location = new Point(8, 10);
+            lblCatalogTitle.Name = "lblCatalogTitle";
+            lblCatalogTitle.Size = new Size(290, 17);
+            lblCatalogTitle.TabIndex = 0;
+            lblCatalogTitle.Text = "GỢI Ý SẢN PHẨM (Nhấp đúp để thêm vào giỏ):";
+            // 
+            // txtQuickSearch
+            // 
+            txtQuickSearch.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            txtQuickSearch.Location = new Point(391, 7);
+            txtQuickSearch.Name = "txtQuickSearch";
+            txtQuickSearch.PlaceholderText = "Tìm nhanh tên SP hoặc mã vạch...";
+            txtQuickSearch.Size = new Size(240, 23);
+            txtQuickSearch.TabIndex = 1;
+            // 
+            // dgvCatalog
+            // 
+            dgvCatalog.AllowUserToAddRows = false;
+            dgvCatalog.AllowUserToDeleteRows = false;
+            dgvCatalog.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvCatalog.BackgroundColor = Color.White;
+            dgvCatalog.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            dgvCatalog.Dock = DockStyle.Fill;
+            dgvCatalog.Location = new Point(0, 44);
+            dgvCatalog.Name = "dgvCatalog";
+            dgvCatalog.ReadOnly = true;
+            dgvCatalog.RowHeadersVisible = false;
+            dgvCatalog.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvCatalog.Size = new Size(639, 196);
+            dgvCatalog.TabIndex = 1;
             // 
             // panelRight (35% chiều ngang - Thông tin Khách hàng & Thanh toán)
             // 
@@ -275,6 +343,10 @@ namespace MiniSupermarket.WinForms
             Text = "Bán hàng Quầy POS - Bách hóa Gia đình Bà Tư";
             panelLeft.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)dgvCart).EndInit();
+            panelCatalog.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)dgvCatalog).EndInit();
+            panelCatalogHeader.ResumeLayout(false);
+            panelCatalogHeader.PerformLayout();
             panelBarcodeBar.ResumeLayout(false);
             panelBarcodeBar.PerformLayout();
             panelRight.ResumeLayout(false);
@@ -289,6 +361,11 @@ namespace MiniSupermarket.WinForms
         private Label lblBarcode;
         private TextBox txtBarcode;
         private DataGridView dgvCart;
+        private Panel panelCatalog;
+        private Panel panelCatalogHeader;
+        private Label lblCatalogTitle;
+        private TextBox txtQuickSearch;
+        private DataGridView dgvCatalog;
         private Panel panelRight;
         private Label lblRightHeader;
         private Label lblCustomerPhone;
