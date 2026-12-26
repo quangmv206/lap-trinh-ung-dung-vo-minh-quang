@@ -38,6 +38,7 @@ builder.Services.AddEndpointsApiExplorer();
 // Cấu hình Swagger UI có nút Authorize (ổ khóa) để nhập "Bearer <token>"
 builder.Services.AddSwaggerGen(options =>
 {
+    options.CustomSchemaIds(type => type.FullName?.Replace("+", "."));
     options.SwaggerDoc("v1", new OpenApiInfo
     {
         Title = "MiniSupermarket.API",
